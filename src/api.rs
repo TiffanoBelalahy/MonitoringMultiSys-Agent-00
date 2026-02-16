@@ -1,11 +1,18 @@
-use axum::{routing::get, Json, Router};
+use axum::{routing::{get, post}, Json, Router};
+use serde::Deserialize;
 use crate::monitoring::{ProcessMonitor, SystemMonitor, ProcessInfo, SystemStats};
 use sysinfo::{System, Networks, Disks};
 
 pub fn routes() -> Router {
     Router::new()
         .route("/processes", get(get_processes))
+        .route("/kill", post(kill_process))
 }
+#[derive(Deserialize)]
+pub struct KillRequest {
+    pub pid: u32,
+}
+
 
 async fn get_processes() -> Json<(Vec<ProcessInfo>, SystemStats)> {
     // --- System ---
@@ -31,3 +38,16 @@ async fn get_processes() -> Json<(Vec<ProcessInfo>, SystemStats)> {
 
     Json((processes, stats))
 }
+
+async fn kill_process(
+    Json(payload): Json<KillRequest>,
+) -> Json<bool> {
+
+    let mut sys = System::new_all();
+    sys.refresh_all();
+
+    let success = ProcessMonitor::kill_process(&sys, payload.pid);
+
+    Json(success)
+}
+

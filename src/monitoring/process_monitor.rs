@@ -55,11 +55,26 @@ impl ProcessMonitor {
     /// # Returns
     ///
     /// Boolean indicating whether the process was successfully killed
+    // pub fn kill_process(sys: &sysinfo::System, pid: u32) -> bool {
+    //     sys.process(sysinfo::Pid::from(pid as usize))
+    //         .map(|process| process.kill())
+    //         .unwrap_or(false)
+    // }
+
+    // pub fn kill_process(sys: &sysinfo::System, pid: u32) -> bool {
+    //     if let Some(process) = sys.process(sysinfo::Pid::from(pid as usize)) {
+    //         process.kill_with(sysinfo::Signal::Kill).unwrap_or(false)
+    //     } else {
+    //         false
+    //     }
+    // }
     pub fn kill_process(sys: &sysinfo::System, pid: u32) -> bool {
-        sys.process(sysinfo::Pid::from(pid as usize))
-            .map(|process| process.kill())
+        sys.process(sysinfo::Pid::from_u32(pid))
+            .and_then(|p| p.kill_with(sysinfo::Signal::Kill))
             .unwrap_or(false)
     }
+
+
 
     /// Gets the current system time in seconds since UNIX epoch
     fn get_current_time() -> Result<u64, String> {
