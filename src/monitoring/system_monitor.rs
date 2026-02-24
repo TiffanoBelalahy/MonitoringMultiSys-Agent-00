@@ -97,8 +97,13 @@ impl SystemMonitor {
                 });
 
         let elapsed = self.last_network_update.0.elapsed().as_secs_f64();
-        let rx_rate = ((current_rx - self.last_network_update.1) as f64 / elapsed) as u64;
-        let tx_rate = ((current_tx - self.last_network_update.2) as f64 / elapsed) as u64;
+        
+        if elapsed < 0.5 {
+            return (0, 0);
+        }
+
+        let rx_rate = ((current_rx.saturating_sub(self.last_network_update.1)) as f64 / elapsed) as u64;
+        let tx_rate = ((current_tx.saturating_sub(self.last_network_update.2)) as f64 / elapsed) as u64;
 
         self.last_network_update = (Instant::now(), current_rx, current_tx);
         (rx_rate, tx_rate)
